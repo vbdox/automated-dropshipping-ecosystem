@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard | Dropship Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background-color: #0f172a; 
+            color: #f8fafc; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        .glass-panel { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid #334155; 
+        }
+        .pulse {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #10b981;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="min-h-screen p-8 flex flex-col gap-8">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between border-b border-slate-800 pb-6">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-sky-400">🌐 Automated Dropshipping Empire</h1>
+            <p class="text-slate-400 mt-1">Live fulfillment & revenue metrics.</p>
+        </div>
+        <div class="px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-sm flex items-center gap-2">
+            <span class="pulse"></span> Live connection to PostgreSQL (Port 5003)
+        </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-panel rounded-xl p-6 border-t-4 border-t-sky-400 shadow-lg text-center transition-transform hover:-translate-y-1">
+            <h3 class="text-lg font-semibold text-slate-300">Total Orders Fulfilled</h3>
+            <div class="text-5xl font-bold text-white mt-4" id="order-count">0</div>
+        </div>
+        <div class="glass-panel rounded-xl p-6 border-t-4 border-t-emerald-500 shadow-lg text-center transition-transform hover:-translate-y-1">
+            <h3 class="text-lg font-semibold text-slate-300">Total Net Profit</h3>
+            <div class="text-5xl font-bold text-emerald-500 mt-4" id="total-profit">$0.00</div>
+        </div>
+    </div>
+
+    <!-- Data Tables -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-4">
+        
+        <!-- TABLE 1: Real-Time Order Ledger -->
+        <div class="glass-panel rounded-xl overflow-hidden flex flex-col h-[500px]">
+            <div class="p-6 border-b border-slate-700 bg-slate-800/50">
+                <h2 class="text-xl font-bold text-sky-400">Recent Transactions</h2>
+            </div>
+            
+            <div class="flex-1 overflow-auto p-6">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="text-slate-400 border-b border-slate-700">
+                        <tr>
+                            <th class="pb-3 font-semibold">Item Ordered</th>
+                            <th class="pb-3 font-semibold text-center">Qty</th>
+                            <th class="pb-3 font-semibold text-right">Total Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table-body" class="divide-y divide-slate-700/50">
+                        <tr><td colspan="3" class="py-4 text-center text-slate-500">Fetching live data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TABLE 2: Top Selling Products -->
+        <div class="glass-panel rounded-xl overflow-hidden flex flex-col h-[500px]">
+            <div class="p-6 border-b border-slate-700 bg-slate-800/50">
+                <h2 class="text-xl font-bold text-emerald-400">Most Sold Products</h2>
+            </div>
+            <div class="flex-1 overflow-auto p-6">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="text-slate-400 border-b border-slate-700">
+                        <tr>
+                            <th class="pb-3 font-semibold">Product Name</th>
+                            <th class="pb-3 font-semibold text-right">Total Units Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-products-table-body" class="divide-y divide-slate-700/50">
+                        <tr><td colspan="2" class="py-4 text-center text-slate-500">Fetching live data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        async function fetchDashboardData() {
+            try {
+                // 1. Fetch KPI Financials
+                const financialRes = await fetch('/financial-summary');
+                const financialData = await financialRes.json();
+                
+                document.getElementById('order-count').innerText = financialData.total_orders || 0;
+                const profit = parseFloat(financialData.total_net || 0).toFixed(2);
+                document.getElementById('total-profit').innerText = `$${profit}`;
+
+                // 2. Fetch Recent Orders (Table 1)
+                const feedRes = await fetch('/api/dashboard-feed');
+                const feedData = await feedRes.json();
+                
+                const tbody = document.getElementById('orders-table-body');
+                tbody.innerHTML = ''; 
+
+                if (!feedData.orders || feedData.orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="py-4 text-center text-slate-500">No orders logged yet.</td></tr>';
+                } else {
+                    feedData.orders.forEach(order => {
+                        const totalRevenue = (parseFloat(order.retail_price) * parseInt(order.quantity)).toFixed(2);
+                        const tr = document.createElement('tr');
+                        tr.className = "hover:bg-slate-700/30 transition-colors";
+                        tr.innerHTML = `
+                            <td class="py-4 font-medium text-slate-200 truncate max-w-[200px]" title="${order.item_name || 'Legacy Order'}">
+                                ${order.item_name || 'Legacy Order'}
+                            </td>
+                            <td class="py-4 text-center text-slate-400">${order.quantity || 1}</td>
+                            <td class="py-4 text-right font-black text-white">$${totalRevenue}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                // 3. Fetch Top Products (Table 2)
+                const topRes = await fetch('/api/top-products');
+                const topData = await topRes.json();
+                
+                const topTbody = document.getElementById('top-products-table-body');
+                topTbody.innerHTML = ''; 
+
+                if (!topData.top_products || topData.top_products.length === 0) {
+                    topTbody.innerHTML = '<tr><td colspan="2" class="py-4 text-center text-slate-500">No sales data yet.</td></tr>';
+                } else {
+                    topData.top_products.forEach(product => {
+                        const tr = document.createElement('tr');
+                        tr.className = "hover:bg-slate-700/30 transition-colors";
+                        tr.innerHTML = `
+                            <td class="py-4 font-medium text-slate-200 truncate max-w-[250px]" title="${product.item_name}">
+                                ${product.item_name}
+                            </td>
+                            <td class="py-4 text-right font-black text-emerald-400 text-lg">
+                                ${product.total_sold}
+                            </td>
+                        `;
+                        topTbody.appendChild(tr);
+                    });
+                }
+
+            } catch (error) {
+                console.error("Failed to fetch dashboard data:", error);
+            }
+        }
+
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 3000);
+    </script>
+</body>
+</html>

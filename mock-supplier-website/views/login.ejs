@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Portal - Partner Login</title>
+    <style>
+        /* B2B Wholesale Theme Variables */
+        :root {
+            --primary: #0284c7; /* Sky Blue */
+            --primary-hover: #0369a1;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-main);
+            display: grid;
+            place-items: center;
+            position: relative;
+        }
+
+        .bg-fill {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-color);
+            z-index: -1;
+        }
+
+        .container {
+            width: min(100% - 40px, 400px);
+            padding: 20px 0;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-box h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .login-box p {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-fill"></div>
+    <div class="container">
+        <div class="login-box">
+            <h2>Wholesale Node Login</h2>
+            <p>Authorized B2B Partners Only</p>
+
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label>Partner Email:</label>
+                    <input type="email" name="email" id="supplier-email" placeholder="bot@dropshipper.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Access Key / Password:</label>
+                    <input type="password" name="password" id="supplier-password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" id="login-submit-btn">Authenticate Session</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
